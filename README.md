@@ -1,6 +1,6 @@
 # UK Train Rides — Power BI Analytics Project
 
-An end-to-end analytics project on **31,653 UK railway ticket transactions** (journeys 1 Jan – 30 Apr 2024): data cleaning, a star-schema data model with DAX measures, a 4-page Power BI dashboard, and a **May 2024 demand and revenue forecast**.
+An end-to-end analytics project on **31,653 UK railway ticket transactions** (journeys 1 Jan – 30 Apr 2024): data cleaning, a star-schema data model with DAX measures, and a 5-page Power BI dashboard.
 
 > **Business goal:** help the operator's decision makers understand revenue, ticket demand and punctuality, and plan for next month.
 
@@ -15,49 +15,26 @@ An end-to-end analytics project on **31,653 UK railway ticket transactions** (jo
 | **Problem spot** | Liverpool Lime Street has only 75.1% on-time trips; the Liverpool Lime Street → London Euston route is **80% disrupted** (1,097 tickets) |
 | **Main delay cause** | Weather (40% of delays), then Technical Issue and Signal Failure |
 | **Refunds** | 1,118 refund requests = £38,702 (5.2% of revenue) |
-| **May 2024 forecast** | **≈ 8,112 rides · ≈ £190,134 revenue** (Standard ≈ 7,324 rides, First Class ≈ 788 rides) |
-
-All 17 analysis questions with their answers are in [`analysis/analysis_questions.md`](analysis/analysis_questions.md).
 
 ## Dashboard (Power BI)
 
-Four pages — **Home**, **Executive Overview**, **Operations Analytics**, **Station Insights** — with slicers for year, ticket class, purchase type, journey status and stations.
-Details: [`dashboard/README.md`](dashboard/README.md) · Data model and DAX measures: [`docs/data_model.md`](docs/data_model.md).
-
-| Home | Executive Overview |
-|---|---|
-| ![Home](dashboard/screenshots/01_home.png) | ![Executive Overview](dashboard/screenshots/02_executive_overview.png) |
-| **Operations Analytics** | **Station Insights** |
-| ![Operations Analytics](dashboard/screenshots/03_operations_analytics.png) | ![Station Insights](dashboard/screenshots/04_station_insights.png) |
-
-## Forecast (Week 2 task)
-
-Predicts **rides per day, revenue per day and demand per ticket class for May 2024**.
-Method: weekday averages on normal days plus an explicit treatment of the low 1st/2nd-of-month values seen in the data. It was **back-tested** by training on Jan–Mar and predicting April: the monthly total was within **1.1%** and the average daily error was 19 rides (a flat-average benchmark: 26).
-Output: [`data/forecast_may_2024.csv`](data/forecast_may_2024.csv). Limitations (only 4 months of history, no yearly seasonality) are listed at the end of the notebook.
+Five pages — **Home**, **Executive Overview**, **Operations Analytics**, **Station Insights**, **Delay Solutions** — with slicers for year, ticket class, purchase type, journey status and stations.
+Data model and DAX measures: [`data_model.md`](data_model.md).
 
 ## Repository structure
 
 ```
-UK-Train-Rides/
+.
 ├── README.md                          project documentation (this file)
-├── proposal/                          project proposal (.md and .docx)
-├── presentation/                      final PowerPoint presentation
-├── dashboard/
-│   ├── railway.pbix                   Power BI report (model + DAX + 4 pages)
-│   ├── README.md                      page-by-page description
-│   └── screenshots/                   dashboard page images
-├── data/
-│   ├── railway.csv                    raw dataset
-│   ├── railway_cleaned.csv            cleaned dataset (output of notebook 01)
-│   └── forecast_may_2024.csv          daily forecast for May 2024 (output of notebook 02)
-├── analysis/
-│   ├── 01_data_preprocessing.ipynb    Week 1 · cleaning notebook
-│   ├── 02_forecast_may_2024.ipynb     Week 2 · forecast notebook
-│   ├── analysis_questions.md          Week 2 · analysis questions and answers
-│   ├── figures/                       charts exported from the notebooks
-│   └── src/                           .py sources of the notebooks
-└── docs/data_model.md                 star schema and measures
+├── Proposal_UK_Train_Rides.docx       project proposal
+├── UK_Train_Rides_Presentation.pptx   final presentation
+├── UK_Train_Rides_Infographic.png     project infographic (DEPI template)
+├── UK_Train_Rides_Docs.pdf            project documentation (requirements, data flow, ERD,
+│                                      dictionary, KPIs, analysis questions, test plan, manual)
+├── data_model.md                      star schema and measures
+├── UK_Train_Rides.pbix                Power BI report (Power Query, model, DAX, 5 pages)
+├── railway.csv                        raw dataset
+└── docs/                              the documentation set as separate files
 ```
 
 ## Dataset
@@ -68,23 +45,22 @@ UK-Train-Rides/
 | Journey | Departure Station, Arrival Destination, Date of Journey, Departure Time, Arrival Time, Actual Arrival Time |
 | Outcome | Journey Status (On Time / Delayed / Cancelled), Reason for Delay, Refund Request |
 
-## Data cleaning summary
+## Data cleaning and modelling (done in Power Query inside UK_Train_Rides.pbix)
 
-* No duplicate rows or transaction IDs; no invalid prices or impossible journeys.
-* **Reason for Delay** had 8 spellings of 5 causes (e.g. *Signal failure* / *Signal Failure*, *Staff Shortage* / *Staffing*, *Weather Conditions* / *Weather*) → standardised.
-* Structural blanks given explicit labels: Railcard → `None`, Reason for Delay → `No Delay`; Actual Arrival Time stays empty for cancelled trips.
-* Derived columns: delay minutes, journey month, day name, route, purchase lead days.
-
-Full steps and validation checks: [`analysis/01_data_preprocessing.ipynb`](analysis/01_data_preprocessing.ipynb).
+* Source: `railway.csv`, 18 columns, 31,653 rows, no duplicate rows.
+* Column types set (text, date, time, whole number for Price).
+* Blank **Reason for Delay** (27,481 on-time journeys) replaced with `No Disruption`. Railcard uses the text `None` for no railcard.
+* Star schema built in Power Query: eight value dimensions plus two station dimensions (Departure, Arrival), each created with distinct values and an index key, then merged into the **Fact** table, which keeps only Price, dates and times, the transaction ID and the 10 keys.
+* Calendar tables (`Dim Date Journey`, `Dim Date Purchase`) are DAX tables.
+* Known issue: the 8 delay-reason spellings are **not** merged in the model (Weather vs Weather Conditions, Staffing vs Staff Shortage, Signal Failure written two ways), so Dim Delay Reason has 9 values instead of 6. The team should decide whether to merge them before delivery.
 
 ## How to run
 
-1. **Dashboard:** open `dashboard/railway.pbix` in Power BI Desktop.
-2. **Notebooks:** `pip install pandas numpy matplotlib jupyter`, then open the notebooks from the `analysis/` folder (they read `../data/`). Run 01 first, then 02.
+Open `UK_Train_Rides.pbix` in Power BI Desktop. It reads `railway.csv` from a local path (`D:\UK Train Rides\railway.csv`), so after download change the data source path (Transform data > Data source settings) to the copy of `railway.csv` in this repository. No notebooks exist: all cleaning is in Power Query.
 
 ## Tools
 
-Power BI Desktop (Power Query, DAX, data model) · Python (pandas, matplotlib) for the preprocessing notebook and forecast · GitHub.
+Power BI Desktop (Power Query, DAX, data model) · GitHub.
 
 ## Author
 
