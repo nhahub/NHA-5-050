@@ -51,7 +51,7 @@ Data model and DAX measures: [`data_model.md`](data_model.md).
 * Column types set (text, date, time, whole number for Price).
 * Blank **Reason for Delay** (27,481 on-time journeys) replaced with `No Disruption`. Railcard uses the text `None` for no railcard.
 * Star schema built in Power Query: eight value dimensions plus two station dimensions (Departure, Arrival), each created with distinct values and an index key, then merged into the **Fact** table, which keeps only Price, dates and times, the transaction ID and the 10 keys.
-* Calendar tables (`Dim Date Journey`, `Dim Date Purchase`) are DAX tables.
+* Calendar tables (`Dim date`, `Dim Date Journey`, `Dim Date Purchase`) are DAX tables. Only `Dim date` is related to the fact table (on Date of Journey), and the Year slicers use it; the other two filter nothing.
 * Known issue: the 8 delay-reason spellings are **not** merged in the model (Weather vs Weather Conditions, Staffing vs Staff Shortage, Signal Failure written two ways), so Dim Delay Reason has 9 values instead of 6. The team should decide whether to merge them before delivery.
 
 ## How to run
@@ -70,4 +70,4 @@ Team:
 
 * Mohamed Hassan Elsayed Elazab (Team Leader)
 * Mohamed Ali
-* Hossam Ahmed
+* Hosam Shehata
