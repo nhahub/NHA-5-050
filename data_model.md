@@ -19,11 +19,12 @@ The Power BI file (`UK_Train_Rides.pbix`) uses a **star schema**: one fact table
 | `Dim Refund` | Dimension, 2 rows | Refund Request Yes / No |
 | `Dim Date Journey` | DAX calendar, 731 days | 2023-01-01 to 2024-12-31: Date, Year, Month, Month Name, Quarter |
 | `Dim Date Purchase` | DAX calendar, 122 days | 2023-12-01 to 2024-03-31: Date, Year, Month, Month Name, Quarter |
+| `Dim date` | DAX date table, 128 dates | 2023-12-08 to 2024-04-30: Date, Year. Added in the 2 Dec version, related to `Fact` on `Date of Journey`; the Year slicers use it |
 | `Measures (2)` | Measures only | Holds all 15 DAX measures (no data) |
 
 ## Relationships
 
-Ten relationships, all many-to-one from `Fact` to a dimension, single direction, active: the eight value dimensions plus `Dim Departure Station` and `Dim Arrival Station`. `Dim Date Journey` and `Dim Date Purchase` have no relationship to `Fact`, so they do not filter the report.
+Eleven relationships, all many-to-one from `Fact` to a dimension, single direction, active: the eight value dimensions, `Dim Departure Station`, `Dim Arrival Station`, and `Dim date` on `Fact[Date of Journey]` = `Dim date[Date]`. `Dim Date Journey` and `Dim Date Purchase` have no relationship to `Fact`, so they do not filter the report. `Dim date` does, and the four Year slicers are bound to it.
 
 ## DAX measures (table `Measures (2)`)
 
@@ -57,6 +58,6 @@ Cleaning is done in **Power Query inside the pbix**; there are no notebooks.
 ## Known issues in the model (for the team to decide before delivery)
 
 1. The 8 delay-reason spellings are not merged, so `Dim Delay Reason` has 9 values instead of 6 and the dashboard splits Weather and Signal Failure.
-2. No relationship between `Fact` and either date table, so the Year slicers do not filter the fact table.
+2. `Dim Date Journey` and `Dim Date Purchase` have no relationship to `Fact`, so they filter nothing. The Year slicers do not use them: since the 2 Dec version they use `Dim date`, which is related on `Date of Journey`. `Dim date` also carries 7 dates in Dec 2023 with no journeys, so selecting 2023 shows empty visuals.
 3. `Revenue by journe Date` points at a missing `Role Playing Dim` table and cannot work.
 4. `Dim Date Purchase` ends 2024-03-31, but purchases run to 2024-04-30.
