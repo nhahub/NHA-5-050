@@ -37,6 +37,7 @@ DRAFT. Read from UK_Train_Rides.pbix (model, Power Query, DAX) and checked again
 | Dim Arrival Station | 12 rows | Arrival Station Name, Arrival Station Key |
 | Dim Date Journey | DAX date table, 731 days | Date, Year, Month, Month Name, Quarter (2023-01-01 to 2024-12-31) |
 | Dim Date Purchase | DAX date table, 122 days | Date, Year, Month, Month Name, Quarter (2023-12-01 to 2024-03-31) |
+| Dim date | DAX date table, 128 dates | Date, Year (2023-12-08 to 2024-04-30). Added 2 Dec; related to Fact on Date of Journey. |
 | Measures (2) | Measures only | 15 DAX measures |
 
 Fact keys: Purchase Type Key, Payment Method Key, Railcard Key, Ticket Class Key, Ticket Type Key, Journey Status Key, Delay Reason Key, Refund Key, Departure Station Key, Arrival Station Key. Keys are 1, 2, 3... in order of first appearance in the file.
@@ -44,7 +45,7 @@ Fact keys: Purchase Type Key, Payment Method Key, Railcard Key, Ticket Class Key
 Dim Delay Reason values: No Disruption, Signal Failure (two spellings), Technical Issue, Weather, Weather Conditions, Staffing, Staff Shortage, Traffic. These are not merged.
 
 ## ERD (star schema)
-10 relationships, all many-to-one from Fact, single direction, active:
+11 relationships, all many-to-one from Fact, single direction, active:
 ```
 Dim Departure Station --+
 Dim Arrival Station ----+
@@ -56,12 +57,13 @@ Dim Ticket Type --------+
 Dim Journey Status -----+
 Dim Delay Reason -------+
 Dim Refund -------------+
+Dim date ---------------+  (on Fact[Date of Journey])
 
 Dim Date Journey, Dim Date Purchase: no relationship found in the model
 ```
 
 ## Issues found in the model (for the team to check)
-1. No relationship was found between Fact and either date table. If that is right, the Year slicers (Dim Date Journey) do not filter the Fact. Check in Power BI model view.
+1. The 2 Dec version adds a third date table, Dim date (Date, Year; 128 dates, 2023-12-08 to 2024-04-30), related to Fact on Date of Journey. The four Year slicers now bind to Dim date, so Year does filter the report. Dim Date Journey and Dim Date Purchase are still unrelated and still filter nothing. Dim date holds 7 dates in Dec 2023 where Fact has no journeys, so picking 2023 gives empty visuals.
 2. Dim Date Purchase ends 2024-03-31 but purchases run to 2024-04-30.
 3. The measure "Revenue by journe Date" refers to a table "Role Playing Dim" that is not in the model, so it cannot work. The older README and data_model.md also mention it.
 4. The 8 delay-reason spellings are not merged, so the dashboard splits Weather in two.
