@@ -35,4 +35,4 @@ Final report and presentation
 | Measures | model | 15 DAX measures |
 | Visualise | model | 5 pages |
 
-Not found in the .pbix: delay-reason label merging, derived columns, and a forecast. The model has no forecast table or measure, and no forecast file has been given to the team, although the proposal lists a forecast as an objective. TO CONFIRM with the team leader.
+Not found in the .pbix: delay-reason label merging, derived columns, and a forecast. The model has no forecast table or measure. The May 2024 forecast is delivered as a separate file instead: data/forecast_may_2024.csv, rebuilt from railway.csv by data/forecast_may_2024.py and described in data/forecast_may_2024_method.md.

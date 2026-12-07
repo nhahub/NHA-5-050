@@ -25,4 +25,4 @@ DRAFT. The 17 questions below are the ones the proposal sets out. All figures we
 16. Linked to disruption? All refund requests are on delayed (546) or cancelled (572) journeys. None on on-time journeys.
 
 ## Forecast
-17. May 2024 demand and revenue? Not answered in the delivered model: the pbix has no forecast table or measure, and no forecast file has been given to the team. TO CONFIRM with the team leader.
+17. May 2024 demand and revenue? 8,112 rides and £190,260 expected revenue, 7,324 Standard and 788 First Class. Daily detail in data/forecast_may_2024.csv (method in data/forecast_may_2024_method.md). The pbix itself has no forecast table or measure.
