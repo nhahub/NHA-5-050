@@ -13,7 +13,7 @@ railway.csv  (18 columns, 31,653 rows)
    |  4. Fact: merge dimensions back by value,
    |     keep the keys, drop the text columns
    v
-Data model: Fact + 10 dimensions + 2 DAX date tables
+Data model: Fact + 10 dimensions + 3 DAX date tables (Dim date is related to Fact)
    |
    v  DAX measures (table "Measures (2)")
    |
@@ -31,7 +31,7 @@ Final report and presentation
 | Label blanks | Reason for Delay | "No Disruption" for on-time trips |
 | Build dimensions | typed table | 8 value dimensions with keys, 2 station dimensions (10 in total) |
 | Build Fact | typed table + dimension keys | Fact, 31,653 rows, 18 columns |
-| Date tables | Fact dates | Dim Date Journey, Dim Date Purchase (DAX) |
+| Date tables | Fact dates | Dim date (DAX, related to Fact on Date of Journey), Dim Date Journey, Dim Date Purchase (DAX) |
 | Measures | model | 15 DAX measures |
 | Visualise | model | 5 pages |
 
