@@ -1,6 +1,6 @@
 # Data Model and Measures
 
-The Power BI file (`UK_Train_Rides.pbix`) uses a **star schema**: one fact table of ticket transactions and ten dimension tables, all built in Power Query. Two calendar tables are DAX tables and are **not** related to the fact table.
+The Power BI file (`UK_Train_Rides.pbix`) uses a **star schema**: one fact table of ticket transactions and ten dimension tables. The dimension queries are built in Power Query; the relational schema with its keys and foreign keys is created in SQL Server by `sql/01_star_schema_constraints.sql`. Two calendar tables are DAX tables and are **not** related to the fact table.
 
 ## Tables
 
@@ -61,3 +61,7 @@ Cleaning is done in **Power Query inside the pbix**; there are no notebooks.
 2. `Dim Date Journey` and `Dim Date Purchase` have no relationship to `Fact`, so they filter nothing. The Year slicers do not use them: since the 2 Dec version they use `Dim date`, which is related on `Date of Journey`. `Dim date` also carries 7 dates in Dec 2023 with no journeys, so selecting 2023 shows empty visuals.
 3. `Revenue by journe Date` points at a missing `Role Playing Dim` table and cannot work.
 4. `Dim Date Purchase` ends 2024-03-31, but purchases run to 2024-04-30.
+
+## SQL Server schema (`sql/01_star_schema_constraints.sql`)
+
+The same star schema is built as a relational model in SQL Server (database `railway`, T-SQL). The script drops any foreign keys already on `Fact`, casts the key columns to INT and the two date columns to DATE, adds a primary key to each of the twelve dimension tables (`Dim_PurchaseType`, `Dim_Payment_Method`, `Dim_Railcard`, `Dim_Ticket_Class`, `Dim_Ticket_Type`, `Dim_Journey_Status`, `Dim_Delay_Reason`, `Dim_Refund`, `Dim_Departure_Station`, `Dim_Arrival_Station`, `Dim_Date_Purchase`, `Dim_Date_Journey`), then creates the twelve foreign keys from `Fact`. There the two calendar tables are real tables with a DATE key rather than DAX tables, and `Dim date` (the table the Year slicers use) is not part of the script. The script builds the model only: no analytics queries are in it, and the analysis runs in Power BI.
